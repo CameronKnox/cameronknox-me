@@ -349,8 +349,8 @@ body {
     padding: 1.1rem 1.25rem;
     border: 1px solid var(--color-border);
     border-radius: 12px;
+    position: relative;
     color: var(--color-text);
-    text-decoration: none;
     transition: border-color 0.18s ease, transform 0.18s ease;
 }
 
@@ -358,10 +358,31 @@ body {
 .post-content .project-card:hover {
     border-color: var(--color-border-strong);
     transform: translateY(-2px);
-    text-decoration: none;
 }
 
-.project-name { font-weight: 600; }
+.project-name,
+.post-content .project-name { font-weight: 600; display: flex; align-items: center; gap: 0.5rem; text-decoration: none; }
+.project-name:hover,
+.post-content .project-name:hover { text-decoration: none; }
+/* Stretch the name link over the card so the whole card stays clickable */
+.project-name::after { content: ""; position: absolute; inset: 0; border-radius: 12px; }
+.project-name:focus-visible { outline: none; }
+.project-name:focus-visible::after { outline: 2px solid var(--color-text); outline-offset: 2px; }
+.project-app,
+.post-content .project-app {
+    position: relative;
+    z-index: 1;
+    align-self: flex-start;
+    margin-top: 0.5rem;
+    font-size: 0.8rem;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    text-decoration-color: var(--color-border-strong);
+}
+.project-app:hover,
+.post-content .project-app:hover { text-decoration-color: var(--color-text); }
+.project-logo,
+.post-content .project-logo { width: 24px; height: 24px; border-radius: 6px; margin: 0; flex-shrink: 0; }
 .project-arrow { color: var(--color-text-muted); font-weight: 400; }
 .project-domain { font-size: 0.8rem; color: var(--color-text-muted); }
 .project-description { font-size: 0.85rem; line-height: 1.55; color: var(--color-text-muted); margin-top: 0.35rem; }

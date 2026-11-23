@@ -1,10 +1,14 @@
 # Projects shown on the homepage "Work" section and the About page.
 # description is optional; cards without one show just the name and domain.
+# logo is optional; a square image under static/images/projects/.
+# app_store is optional; adds an "App Store" link under the description.
 
 [[projects]]
 name = "SportCut"
 url = "https://sportcut.com/"
-description = "Sports event management and video platform for clubs, teams, coaches, and players."
+logo = "/images/projects/sportcut.png"
+app_store = "https://apps.apple.com/us/app/sportcut-app/id6825440579"
+description = "Sports event management and video platform for clubs, teams, coaches, and players. Now on iOS."
 
 [[projects]]
 name = "Pour Media Group"
