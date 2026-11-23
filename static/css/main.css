@@ -382,7 +382,7 @@ body {
 .project-app:hover,
 .post-content .project-app:hover { text-decoration-color: var(--color-text); }
 .project-logo,
-.post-content .project-logo { width: 24px; height: 24px; border-radius: 6px; margin: 0; flex-shrink: 0; }
+.post-content .project-logo { display: block; width: 24px; height: 24px; border-radius: 50%; margin: 0; flex-shrink: 0; }
 .project-arrow { color: var(--color-text-muted); font-weight: 400; }
 .project-domain { font-size: 0.8rem; color: var(--color-text-muted); }
 .project-description { font-size: 0.85rem; line-height: 1.55; color: var(--color-text-muted); margin-top: 0.35rem; }
