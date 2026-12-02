@@ -1,0 +1,2 @@
+/* Without JS the clock and date cannot be set, so hide them rather than show an empty face */
+.topbar-clock, .hero-clock, .hero-date { display: none; }

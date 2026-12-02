@@ -4,42 +4,60 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="color-scheme" content="light">
-    <title>{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}</title>
+    {{- $pageTitle := cond .IsHome .Site.Title (printf "%s | %s" .Title .Site.Title) -}}
+    {{- $pageDesc := .Description | default .Site.Params.description -}}
+    {{- $isPost := and .IsPage (eq .Section "posts") -}}
+    {{- $ogImage := .Site.Params.avatar | absURL -}}
+    <title>{{ $pageTitle }}</title>
 
-    <!-- Favicon -->
+    <!-- Favicons -->
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg">
     <link rel="icon" type="image/x-icon" href="/favicon.ico">
+    <link rel="apple-touch-icon" href="{{ .Site.Params.avatar }}">
+
+    <!-- RSS -->
+    {{- with .OutputFormats.Get "rss" }}
+    <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">
+    {{- else }}
+    {{- with .Site.Home.OutputFormats.Get "rss" }}
+    <link rel="alternate" type="application/rss+xml" title="{{ $.Site.Title }}" href="{{ .Permalink }}">
+    {{- end }}
+    {{- end }}
 
     <!-- Preload primary font to reduce flash of unstyled text -->
     <link rel="preload" href="/fonts/jetbrains-mono-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 
-    <!-- CSS -->
-    <link rel="stylesheet" href="/css/main.css">
+    <!-- CSS (bundled, minified, fingerprinted via Hugo Pipes) -->
+    {{- $syntaxCSS := resources.Get "css/syntax.css" -}}
+    {{- $mainCSS := resources.Get "css/main.css" -}}
+    {{- $css := slice $syntaxCSS $mainCSS | resources.Concat "css/bundle.css" | minify | fingerprint -}}
+    <link rel="stylesheet" href="{{ $css.RelPermalink }}" integrity="{{ $css.Data.Integrity }}">
 
-    <!-- Analog Clock Script (deferred so it never blocks first paint) -->
-    <script src="/js/analog-clock.js" defer></script>
+    <!-- Scripts (bundled, minified, fingerprinted via Hugo Pipes; deferred so they never block first paint) -->
+    {{- $clockJS := resources.Get "js/analog-clock.js" -}}
+    {{- $heatmapJS := resources.Get "js/heatmap-tooltip.js" -}}
+    {{- $js := slice $clockJS $heatmapJS | resources.Concat "js/bundle.js" | minify | fingerprint -}}
+    <script src="{{ $js.RelPermalink }}" integrity="{{ $js.Data.Integrity }}" defer></script>
     <!-- Without JS the clock and date cannot be set, so hide them rather than show an empty face -->
-    <noscript><style>.topbar-clock, .hero-clock, .hero-date { display: none; }</style></noscript>
+    {{- $noscriptCSS := resources.Get "css/noscript.css" | minify | fingerprint -}}
+    <noscript><link rel="stylesheet" href="{{ $noscriptCSS.RelPermalink }}" integrity="{{ $noscriptCSS.Data.Integrity }}"></noscript>
 
     <link rel="canonical" href="{{ .Permalink }}">
 
-    {{ if .Description }}
-    <meta name="description" content="{{ .Description }}">
-    {{ else if .Site.Params.description }}
-    <meta name="description" content="{{ .Site.Params.description }}">
+    {{ with $pageDesc }}
+    <meta name="description" content="{{ . }}">
     {{ end }}
 
     <!-- Open Graph / Facebook -->
-    <meta property="og:type" content="{{ if .IsPage }}article{{ else }}website{{ end }}">
+    <meta property="og:type" content="{{ if $isPost }}article{{ else }}website{{ end }}">
     <meta property="og:url" content="{{ .Permalink }}">
-    <meta property="og:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }} | {{ .Site.Title }}{{ end }}">
-    {{ if .Description }}
-    <meta property="og:description" content="{{ .Description }}">
-    {{ else if .Site.Params.description }}
-    <meta property="og:description" content="{{ .Site.Params.description }}">
+    <meta property="og:title" content="{{ $pageTitle }}">
+    {{ with $pageDesc }}
+    <meta property="og:description" content="{{ . }}">
     {{ end }}
     <meta property="og:site_name" content="{{ .Site.Title }}">
-    <meta property="og:image" content="{{ .Site.Params.avatar }}">
-    {{ if .IsPage }}
+    <meta property="og:image" content="{{ $ogImage }}">
+    {{ if $isPost }}
     <meta property="article:published_time" content="{{ .Date.Format "2006-01-02T15:04:05Z07:00" }}">
     {{ if and .Lastmod (ne (.Lastmod.Format "2006-01-02") (.Date.Format "2006-01-02")) }}
     <meta property="article:modified_time" content="{{ .Lastmod.Format "2006-01-02T15:04:05Z07:00" }}">
@@ -49,19 +67,18 @@
     <!-- Twitter -->
     <meta name="twitter:card" content="summary">
     <meta name="twitter:url" content="{{ .Permalink }}">
-    <meta name="twitter:title" content="{{ if .IsHome }}{{ .Site.Title }}{{ else }}{{ .Title }}{{ end }}">
-    {{ if .Description }}
-    <meta name="twitter:description" content="{{ .Description }}">
-    {{ else if .Site.Params.description }}
-    <meta name="twitter:description" content="{{ .Site.Params.description }}">
+    <meta name="twitter:title" content="{{ $pageTitle }}">
+    {{ with $pageDesc }}
+    <meta name="twitter:description" content="{{ . }}">
     {{ end }}
+    <meta name="twitter:image" content="{{ $ogImage }}">
 </head>
 <body>
     <a class="skip-link" href="#main">Skip to content</a>
     <header class="topbar">
         <div class="topbar-inner">
             <a href="/" class="topbar-brand">
-                <img class="topbar-avatar" src="https://avatars.githubusercontent.com/u/19205959?v=4&s=64" width="28" height="28" alt="Cameron Knox">
+                <img class="topbar-avatar" src="{{ .Site.Params.avatar }}" width="28" height="28" alt="Cameron Knox">
                 <span>{{ .Site.Title }}</span>
             </a>
             <nav class="topbar-nav" aria-label="Primary">
@@ -72,7 +89,7 @@
                 <a href="{{ .URL }}"{{ if $active }} class="active" aria-current="page"{{ end }}>{{ .Name }}</a>
                 {{ end }}
             </nav>
-            <a href="/" class="topbar-clock" aria-label="Home">{{ partial "clock.html" "clock-sm" }}</a>
+            <a href="/" class="topbar-clock" aria-label="Home">{{ partial "clock.html" (dict "class" "clock-sm" "decorative" true) }}</a>
         </div>
     </header>
 
@@ -85,6 +102,9 @@
             <a href="https://github.com/CameronKnox" target="_blank" rel="noopener noreferrer">GitHub</a>
             <a href="https://www.linkedin.com/in/cameron-knox13/" target="_blank" rel="noopener noreferrer">LinkedIn</a>
             <a href="mailto:cbknox13@gmail.com">Email</a>
+            {{- with .Site.Home.OutputFormats.Get "rss" }}
+            <a href="{{ .RelPermalink }}">RSS</a>
+            {{- end }}
         </nav>
         <p>© {{ now.Year }} {{ .Site.Copyright }}</p>
     </footer>

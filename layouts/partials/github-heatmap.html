@@ -1,0 +1,60 @@
+{{- with hugo.Data.github -}}
+{{- $days := .contributions -}}
+{{- $total := .total.lastYear | default 0 -}}
+{{- if $days -}}
+{{- $cell := 11 -}}
+{{- $gap := 3 -}}
+{{- $step := add $cell $gap -}}
+{{- $leftPad := 28 -}}
+{{- $topPad := 18 -}}
+{{- $firstDate := time.AsTime (index $days 0).date -}}
+{{- $startDow := int $firstDate.Weekday -}}
+{{- $totalCols := add (div (add (sub (len $days) 1) $startDow) 7) 1 -}}
+{{- $svgWidth := add $leftPad (sub (mul $totalCols $step) $gap) -}}
+{{- $svgHeight := add $topPad (sub (mul 7 $step) $gap) -}}
+{{- $s := newScratch -}}
+{{- $s.Set "lastMonth" "" -}}
+{{- $s.Set "lastLabelCol" -3 -}}
+<div class="hero-heatmap">
+    <div class="heatmap-scroll">
+        <svg class="heatmap-svg" viewBox="0 0 {{ $svgWidth }} {{ $svgHeight }}" width="{{ $svgWidth }}" height="{{ $svgHeight }}" role="img" aria-label="CameronKnox GitHub contribution graph: {{ lang.FormatNumber 0 $total }} contributions in the last year">
+            <text class="gh-label" x="0" y="{{ add $topPad (mul 1 $step) 9 }}">Mon</text>
+            <text class="gh-label" x="0" y="{{ add $topPad (mul 3 $step) 9 }}">Wed</text>
+            <text class="gh-label" x="0" y="{{ add $topPad (mul 5 $step) 9 }}">Fri</text>
+            {{- range $i, $d := $days -}}
+                {{- $t := time.AsTime $d.date -}}
+                {{- $offset := add $i $startDow -}}
+                {{- $col := div $offset 7 -}}
+                {{- $row := mod $offset 7 -}}
+                {{- $x := add $leftPad (mul $col $step) -}}
+                {{- $y := add $topPad (mul $row $step) -}}
+                {{- $monthKey := $t.Format "2006-01" -}}
+                {{- $fitsRight := le (add $x 22) $svgWidth -}}
+                {{- $skipTinyStart := and (eq $i 0) (gt $t.Day 20) -}}
+                {{- if and (ne $monthKey ($s.Get "lastMonth")) (not $skipTinyStart) $fitsRight (ge (sub $col ($s.Get "lastLabelCol")) 3) -}}
+                    {{- $s.Set "lastMonth" $monthKey -}}
+                    {{- $s.Set "lastLabelCol" $col -}}
+            <text class="gh-label" x="{{ $x }}" y="11">{{ $t.Format "Jan" }}</text>
+                {{- else if ne $monthKey ($s.Get "lastMonth") -}}
+                    {{- $s.Set "lastMonth" $monthKey -}}
+                {{- end -}}
+            <rect class="gh-cell gh-l{{ $d.level }}" x="{{ $x }}" y="{{ $y }}" width="{{ $cell }}" height="{{ $cell }}" rx="2.5" data-tip="{{ if eq $d.count 0 }}No contributions{{ else if eq $d.count 1 }}1 contribution{{ else }}{{ lang.FormatNumber 0 $d.count }} contributions{{ end }} on {{ $t.Format "Jan 2, 2006" }}"/>
+            {{- end }}
+        </svg>
+    </div>
+    <div class="heatmap-tooltip" role="tooltip" aria-hidden="true"></div>
+    <div class="heatmap-meta">
+        <a href="https://github.com/CameronKnox" target="_blank" rel="noopener noreferrer">{{ lang.FormatNumber 0 $total }} contributions in the last year <span aria-hidden="true">↗</span></a>
+        <span class="heatmap-legend" aria-hidden="true">
+            <span>Less</span>
+            <span class="gh-swatch gh-l0"></span>
+            <span class="gh-swatch gh-l1"></span>
+            <span class="gh-swatch gh-l2"></span>
+            <span class="gh-swatch gh-l3"></span>
+            <span class="gh-swatch gh-l4"></span>
+            <span>More</span>
+        </span>
+    </div>
+</div>
+{{- end -}}
+{{- end -}}

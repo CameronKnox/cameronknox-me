@@ -1,6 +1,6 @@
 {{ define "main" }}
 <section class="hero">
-    <a href="/" class="hero-clock" aria-label="Home">{{ partial "clock.html" "clock-lg" }}</a>
+    <div class="hero-clock">{{ partial "clock.html" "clock-lg" }}</div>
     <time class="hero-date" data-clock-date></time>
     <h1 class="hero-name">Cameron Knox</h1>
     <p class="hero-tagline">Full Stack Developer, Outdoorsman, and Tech Enthusiast.</p>
@@ -27,9 +27,7 @@
         </a>
     </div>
 
-    <a class="hero-heatmap" href="https://github.com/CameronKnox" target="_blank" rel="noopener noreferrer" aria-label="View GitHub contribution activity">
-        <img src="https://ghchart.rshah.org/CameronKnox" width="663" height="104" alt="CameronKnox GitHub contribution graph for the past year" loading="lazy">
-    </a>
+    {{ partial "github-heatmap.html" . }}
 </section>
 
 <section class="work">

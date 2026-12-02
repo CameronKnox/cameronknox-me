@@ -20,6 +20,15 @@
             {{ end }}
         </header>
 
+        {{- $hasTOC := gt (len (findRE "<li" .TableOfContents)) 1 -}}
+        {{- $showTOC := and $isPost $hasTOC (ne .Params.toc false) (or .Params.toc (ge .WordCount 800)) -}}
+        {{- if $showTOC }}
+        <details class="toc">
+            <summary>Contents</summary>
+            {{ .TableOfContents }}
+        </details>
+        {{- end }}
+
         <div class="post-content">
             {{ .Content }}
         </div>

@@ -1,6 +1,13 @@
-{{- $cls := . | default "" -}}
+{{- $cls := "" -}}
+{{- $decorative := false -}}
+{{- if reflect.IsMap . -}}
+    {{- $cls = .class | default "" -}}
+    {{- $decorative = .decorative | default false -}}
+{{- else -}}
+    {{- $cls = . | default "" -}}
+{{- end -}}
 <span class="analog-clock {{ $cls }}">
-    <svg viewBox="0 0 60 60" class="clock-svg" role="img" aria-label="Analog clock showing current time">
+    <svg viewBox="0 0 60 60" class="clock-svg"{{ if $decorative }} aria-hidden="true"{{ else }} role="img" aria-label="Analog clock showing current time"{{ end }}>
         <circle class="clock-face" cx="30" cy="30" r="28"/>
         <g class="clock-ticks">
             {{- range seq 0 11 }}

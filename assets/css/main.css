@@ -42,6 +42,15 @@ img {
     --color-code-bg: #f5f5f7;
     --color-clock-second: #d23f31;
 
+    /* GitHub contribution heatmap levels (modern GitHub green)
+       Thermal alternative (green -> yellow -> orange -> red):
+       --gh-1: #9be9a8; --gh-2: #f5c542; --gh-3: #f28b30; --gh-4: #d23f31; */
+    --gh-0: #ebedf0;
+    --gh-1: #9be9a8;
+    --gh-2: #40c463;
+    --gh-3: #30a14e;
+    --gh-4: #216e39;
+
     --content-width: 960px;
     --reading-width: 720px;
 }
@@ -206,8 +215,7 @@ body {
     to { transform: rotate(360deg); }
 }
 
-.topbar-clock:hover .clock-svg,
-.hero-clock:hover .clock-svg {
+.topbar-clock:hover .clock-svg {
     transform: scale(1.04);
 }
 
@@ -300,10 +308,11 @@ body {
 }
 
 .hero-heatmap {
-    display: block;
-    padding: 1.1rem 1.25rem;
+    position: relative;
+    padding: 1.1rem 1.25rem 0.95rem;
     border: 1px solid var(--color-border);
     border-radius: 14px;
+    text-align: left;
     transition: border-color 0.18s ease;
 }
 
@@ -311,10 +320,91 @@ body {
     border-color: var(--color-border-strong);
 }
 
-.hero-heatmap img {
+.heatmap-svg {
     display: block;
     width: 100%;
     height: auto;
+}
+
+.gh-label {
+    fill: var(--color-text-muted);
+    font-family: var(--font-mono);
+    font-size: 9.5px;
+}
+
+.gh-cell {
+    stroke: rgba(29, 29, 31, 0.06);
+    stroke-width: 1px;
+    shape-rendering: geometricPrecision;
+    cursor: default;
+}
+
+.gh-cell:hover {
+    stroke: var(--color-text);
+    stroke-width: 1.5px;
+}
+
+.heatmap-tooltip {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform: translateX(-50%);
+    padding: 0.35rem 0.6rem;
+    border-radius: 6px;
+    background: var(--color-text);
+    color: var(--color-bg);
+    font-size: 0.74rem;
+    line-height: 1.3;
+    white-space: nowrap;
+    pointer-events: none;
+    opacity: 0;
+    z-index: 10;
+    transition: opacity 0.12s ease;
+}
+
+.heatmap-tooltip.is-visible {
+    opacity: 1;
+}
+
+.gh-l0 { fill: var(--gh-0); background: var(--gh-0); }
+.gh-l1 { fill: var(--gh-1); background: var(--gh-1); }
+.gh-l2 { fill: var(--gh-2); background: var(--gh-2); }
+.gh-l3 { fill: var(--gh-3); background: var(--gh-3); }
+.gh-l4 { fill: var(--gh-4); background: var(--gh-4); }
+
+.heatmap-meta {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1rem;
+    margin-top: 0.75rem;
+    font-size: 0.75rem;
+    color: var(--color-text-muted);
+}
+
+.heatmap-meta a {
+    color: var(--color-text-muted);
+    transition: color 0.18s ease;
+}
+
+.heatmap-meta a:hover {
+    color: var(--color-text);
+    text-decoration: none;
+}
+
+.heatmap-legend {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+.gh-swatch {
+    display: inline-block;
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+    border: 1px solid rgba(29, 29, 31, 0.06);
 }
 
 /* ---------- Section label ---------- */
@@ -431,9 +521,13 @@ pre {
 
 pre code { background: none; padding: 0; font-size: 0.85rem; }
 
-.highlight {
-    background: var(--color-code-bg) !important;
+.highlight,
+.highlight .chroma {
+    background: var(--color-code-bg);
     border-radius: 8px;
+}
+
+.highlight {
     margin: 1.25rem 0;
 }
 
@@ -507,6 +601,59 @@ pre code { background: none; padding: 0; font-size: 0.85rem; }
 
 /* ---------- Single post content ---------- */
 .post-content { margin-top: 2rem; }
+
+/* Clickable heading anchor links (rendered via _markup/render-heading.html) */
+.heading-anchor {
+    margin-left: 0.45rem;
+    color: var(--color-text-muted);
+    font-weight: 400;
+    opacity: 0;
+    transition: opacity 0.18s ease, color 0.18s ease;
+}
+
+.post-content .heading-anchor {
+    text-decoration: none;
+}
+
+h2:hover .heading-anchor,
+h3:hover .heading-anchor,
+h4:hover .heading-anchor,
+.heading-anchor:focus-visible {
+    opacity: 1;
+}
+
+.heading-anchor:hover {
+    color: var(--color-text);
+}
+
+/* Collapsible table of contents for longer posts */
+.toc {
+    margin: 1.75rem 0 0;
+    padding: 0.85rem 1.1rem;
+    border: 1px solid var(--color-border);
+    border-radius: 10px;
+    font-size: 0.85rem;
+}
+
+.toc summary {
+    cursor: pointer;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--color-text-muted);
+    user-select: none;
+}
+
+.toc summary:hover { color: var(--color-text); }
+
+.toc nav { margin-top: 0.75rem; }
+.toc ul { list-style: none; margin: 0; padding-left: 0; }
+.toc ul ul { padding-left: 1.1rem; margin-top: 0.3rem; }
+.toc li { margin-bottom: 0.3rem; }
+.toc li:last-child { margin-bottom: 0; }
+.toc a { color: var(--color-text-muted); text-decoration: none; }
+.toc a:hover { color: var(--color-text); text-decoration: underline; }
 
 .post-content a {
     text-decoration: underline;
@@ -664,19 +811,15 @@ pre code { background: none; padding: 0; font-size: 0.85rem; }
     .hero-links a { font-size: 0.82rem; }
 
     /* Keep the heatmap legible: scroll it sideways, starting at the most recent weeks */
-    .hero-heatmap { overflow-x: auto; direction: rtl; padding: 0.9rem 1rem; }
-    .hero-heatmap img { width: 620px; max-width: none; }
+    .hero-heatmap { padding: 0.9rem 1rem; }
+    .heatmap-scroll { overflow-x: auto; direction: rtl; }
+    .heatmap-svg { direction: ltr; width: 680px; max-width: none; }
 
     .post-item { padding: 1.5rem 0; }
 
     .post-navigation { flex-direction: column; }
     .post-navigation a { flex-basis: auto; }
     .nav-next { text-align: left; }
-}
-
-@media (max-width: 420px) {
-    .topbar-inner { gap: 0.5rem; }
-    .topbar-nav { flex: 1 1 auto; justify-content: flex-end; }
 }
 
 @media (max-width: 480px) {
@@ -688,6 +831,11 @@ pre code { background: none; padding: 0; font-size: 0.85rem; }
     /* Let long email wrap instead of overflowing the pill */
     .hero-links { flex-direction: column; align-items: stretch; }
     .hero-links a { justify-content: center; }
+}
+
+@media (max-width: 420px) {
+    .topbar-inner { gap: 0.5rem; }
+    .topbar-nav { flex: 1 1 auto; justify-content: flex-end; }
 }
 
 /* Respect reduced motion */

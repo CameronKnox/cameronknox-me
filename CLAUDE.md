@@ -54,20 +54,20 @@ These scripts create posts in `content/posts/` with proper frontmatter and templ
 
 ### Theme
 
-- Light-only; colors are CSS custom properties on `:root` in `static/css/main.css`
+- Light-only; colors are CSS custom properties on `:root` in `assets/css/main.css`
 - JetBrains Mono is self-hosted from `static/fonts/` and preloaded in `baseof.html`
 
 ### Clock System
 
-The analog clocks (header and homepage hero) are driven by CSS animations, with `static/js/analog-clock.js` only syncing them:
-- Each hand runs an infinite linear `clock-spin` animation (60s / 3600s / 43200s) defined in `static/css/main.css`
+The analog clocks (header and homepage hero) are driven by CSS animations, with `assets/js/analog-clock.js` only syncing them:
+- Each hand runs an infinite linear `clock-spin` animation (60s / 3600s / 43200s) defined in `assets/css/main.css`
 - JS sets a negative `animation-delay` per hand from the current time, so there is no per-frame JavaScript
 - Hands stay hidden (`.analog-clock:not(.is-ready)`) until JS positions them, which prevents a flash at 12:00
-- With JavaScript disabled, a `<noscript>` style in `baseof.html` hides the clocks and the hero date entirely
+- With JavaScript disabled, a `<noscript>` stylesheet (`assets/css/noscript.css`) hides the clocks and the hero date entirely without needing inline styles
 - Resyncs every minute, on tab focus, and on back/forward cache restore (covers DST, sleep/wake)
 - Under `prefers-reduced-motion`, the second hand ticks with `steps(60)`; the global reduced-motion rule excludes `.hand`
-- Clock SVG lives in `layouts/partials/clock.html` (takes a size class: `clock-sm` or `clock-lg`)
-- Script is loaded with `defer`
+- Clock SVG lives in `layouts/partials/clock.html` (takes a size class or dict with `class` and `decorative`)
+- Script is minified, fingerprinted via Hugo Pipes, and loaded with `defer`
 
 ### Template Structure
 
@@ -79,7 +79,9 @@ Hugo templates use Go's template syntax:
 
 - **`layouts/partials/post-item.html`** - Shared post card used by every list page; edit this instead of duplicating markup
 
-- **`layouts/_default/single.html`** - Individual post/page template (date, reading time and prev/next only render for the `posts` section)
+- **`layouts/_default/single.html`** - Individual post/page template (date, reading time, collapsible TOC on longer posts, and prev/next only render for the `posts` section)
+
+- **`layouts/_default/_markup/render-heading.html`** - Adds clickable `#` anchor links to `h2`–`h4` headings
 
 - **`layouts/_default/list.html`** - List pages (e.g., all posts)
 
@@ -88,6 +90,8 @@ Hugo templates use Go's template syntax:
 - **`layouts/taxonomy/*.html`** - Tag and category archive pages
 
 - **`data/projects.toml`** - Work/projects list (name, url, optional description). Rendered by `layouts/partials/projects.html` on the homepage "Work" section and on About via the `{{< projects >}}` shortcode; edit projects here only
+
+- **`data/github.json`** - Past-year GitHub contribution data, rendered as an inline SVG heatmap on the homepage by `layouts/partials/github-heatmap.html` and refreshed daily by `.github/workflows/update-heatmap.yml`
 
 - **`archetypes/default.md`** - Basic frontmatter template (YAML)
 
@@ -119,18 +123,18 @@ draft: false
 - Markdown/syntax highlighting settings
 - `buildFuture = false` - future-dated posts are not published
 
-### Static Assets
+### Static & Piped Assets
 
-- **CSS:** `static/css/main.css` - Single CSS file with all styles
+- **CSS:** `assets/css/main.css` + `assets/css/syntax.css` (Chroma `github` theme classes) — bundled, minified, and fingerprinted via Hugo Pipes in `baseof.html`; `assets/css/noscript.css` is also piped for `<noscript>`
   - CSS custom properties for theming
   - Layout widths: `--content-width` (960px, homepage and lists, top bar matches it) and `--reading-width` (720px, applied via `.content-narrow` to posts and standalone pages)
   - Monospace font stack throughout
 
-- **JavaScript:** `static/js/analog-clock.js` - Clock animation
+- **JavaScript:** `assets/js/analog-clock.js` — minified and fingerprinted via Hugo Pipes
 
-- **`static/_headers`** - Security headers/CSP for the host; add any new third-party image or script origin here
+- **`static/_headers`** - Security headers/CSP (no `'unsafe-inline'` in `style-src`) and immutable cache headers for fonts and fingerprinted CSS/JS
 
-- **Favicon:** `static/favicon.ico`
+- **Favicons & Avatar:** `static/favicon.svg`, `static/favicon.ico`, and self-hosted `static/images/avatar.jpg`
 
 ## Important Notes
 
